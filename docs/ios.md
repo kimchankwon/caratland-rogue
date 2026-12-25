@@ -2,7 +2,7 @@
 
 The app is a [Capacitor](https://capacitorjs.com) shell: the built game is copied into it and served from inside the app, so it needs no connection. The website is separate and doesn't use any of this.
 
-- iPhone only, landscape both ways round, iOS 16 or later
+- iPhone only, landscape both ways round, iOS 16.2 or later
 - Page zoom, scrolling and bounce are off, and the music plays with the silent switch on
 - Saves stay on the phone and are separate from saves on the website
 
