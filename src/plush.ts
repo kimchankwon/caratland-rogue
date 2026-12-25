@@ -12,7 +12,7 @@ const ROUNDING = 14;
 export const PLUSH_HEIGHT = 2.1;
 
 export interface PlushArt {
-  image: HTMLImageElement;
+  image: HTMLImageElement | HTMLCanvasElement;
   texture: THREE.Texture;
   geometries: Record<Pose, THREE.BufferGeometry>;
 }
@@ -126,11 +126,54 @@ function inflate(data: Uint8ClampedArray, stride: number, offsetX: number, offse
   return geometry;
 }
 
-async function loadImage(name: string) {
+const TRIES = 3;
+const PATIENCE = 15000;
+
+async function fetchImage(name: string) {
   const image = new Image();
   image.src = `${import.meta.env.BASE_URL}chars/${name}.webp`;
-  await image.decode();
+  let timer = 0;
+  const late = new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error(`${name} took too long`)), PATIENCE); });
+  await Promise.race([image.decode(), late]).finally(() => clearTimeout(timer));
   return image;
+}
+
+/** A plain cushion in every pose, for a character whose picture won't load. */
+function standIn() {
+  const canvas = document.createElement('canvas');
+  canvas.width = CELL * 3;
+  canvas.height = CELL * 2;
+  const context = canvas.getContext('2d')!;
+  POSES.forEach((pose, index) => {
+    const x = (index % 3) * CELL + CELL / 2;
+    const y = Math.floor(index / 3) * CELL + CELL / 2;
+    context.fillStyle = '#fff6ef';
+    context.strokeStyle = '#242b55';
+    context.lineWidth = 12;
+    context.beginPath();
+    context.ellipse(x, y + 40, 150, 170, 0, 0, Math.PI * 2);
+    context.fill();
+    context.stroke();
+    context.fillStyle = '#242b55';
+    for (const side of [-1, 1]) { context.beginPath(); context.arc(x + side * 52, y, 13, 0, Math.PI * 2); context.fill(); }
+    context.beginPath();
+    context.arc(x, y + (pose === 'sad' ? 62 : 30), 22, pose === 'sad' ? Math.PI * 1.15 : Math.PI * 0.15, pose === 'sad' ? Math.PI * 1.85 : Math.PI * 0.85);
+    context.stroke();
+  });
+  return canvas;
+}
+
+/** One missing picture must never stop the game from starting, so this always gives something to draw. */
+async function loadImage(name: string): Promise<PlushArt['image']> {
+  for (let attempt = 1; attempt <= TRIES; attempt++) {
+    try {
+      return await fetchImage(name);
+    } catch (error) {
+      console.warn(`Could not load ${name}, try ${attempt} of ${TRIES}`, error);
+      if (attempt < TRIES) await new Promise((resolve) => { setTimeout(resolve, 400 * attempt); });
+    }
+  }
+  return standIn();
 }
 
 async function build(id: string): Promise<PlushArt> {
