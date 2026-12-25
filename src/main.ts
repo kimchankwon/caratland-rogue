@@ -11,6 +11,7 @@ import { loadSave } from './save';
 import { rgb } from './math';
 import { shared } from './shading';
 import { Stage } from './stage';
+import { holdPageStill } from './steady';
 import { applySettings, Ui } from './ui';
 
 const canvas = document.getElementById('view') as HTMLCanvasElement;
@@ -19,6 +20,7 @@ const save = loadSave();
 const audio = new Audio();
 const stage = new Stage(canvas);
 const input = new Input(canvas, document.getElementById('touch')!);
+holdPageStill(document.getElementById('touch')!, document.getElementById('ui')!);
 const ui = new Ui(save, audio, stage);
 const coarse = matchMedia('(pointer: coarse)').matches;
 if (coarse && save.quality === 'auto') stage.setQuality('medium', true);
