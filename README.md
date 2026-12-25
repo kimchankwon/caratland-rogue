@@ -36,6 +36,10 @@ npm run dev
 
 `npm run build` writes the site to `dist`. `npm run playtest` runs a bot against the dev server and prints frame times (it needs Google Chrome installed). Add `-- --dungeon=mine --stage=4` to start in one dungeon.
 
+## iPhone app
+
+`ios` holds a landscape iPhone app with the whole game inside, so it opens offline. `npm run ios` builds the game into it (needs Node 24). [docs/ios.md](docs/ios.md) has the steps for TestFlight.
+
 ## How it is built
 
 Vite, TypeScript and three.js. There is no game engine.

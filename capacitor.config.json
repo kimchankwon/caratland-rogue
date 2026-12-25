@@ -1,0 +1,8 @@
+{
+  "appId": "com.kimchankwon.hushfall",
+  "appName": "Hushfall",
+  "webDir": "dist",
+  "backgroundColor": "#242b55",
+  "zoomEnabled": false,
+  "ios": { "contentInset": "never", "scrollEnabled": false, "allowsLinkPreview": false }
+}
